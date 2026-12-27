@@ -111,8 +111,10 @@ def test_limit_in_the_middle_keeps_the_forks_already_found(fake, center, make_fo
     fake.answers["/repos/me/two"] = github.GitHubError("GitHub allows only 60 questions.")
     center.store.add_account("me")
     state = refresh(center)
-    assert [repo["name"] for repo in state["repos"]] == ["me/one"]
-    assert "not known yet" in state["skipped"][0]["reason"]
+    assert [(repo["name"], repo["status"]) for repo in state["repos"]] == [
+        ("me/two", "waiting"), ("me/one", "up-to-date")
+    ]
+    assert state["skipped"] == []
     assert "60 questions" in state["notice"]["text"]
 
 
@@ -289,6 +291,49 @@ def test_check_continues_by_itself_after_the_limit(fake, center, make_fork, time
     state = center.state()
     assert [repo["status"] for repo in state["repos"]] == ["up-to-date"]
     assert state["continues_at"] == "" and state["notice"]["tone"] == "success"
+
+
+def test_hidden_profile_is_not_the_same_as_a_profile_without_repositories(fake):
+    fake.answers["/users/me/repos?type=owner&per_page=100&page=1"] = []
+    fake.answers["/users/me"] = {"login": "me"}
+    assert github.find_forks("me", {}) == ([], [], None)
+    fake.answers["/users/me"] = github.NotFound("GitHub does not know this name.")
+    with pytest.raises(github.NotFound, match="does not show this profile to the public"):
+        github.find_forks("me", {})
+
+
+def test_fork_without_a_known_original_is_shown_until_github_names_it(
+    fake, center, make_fork, timers
+):
+    make_fork()
+    fake.add("me/project", "original/project", 1)
+    center.store.add_account("me")
+    refresh(center)
+    make_fork("new")
+    fake.add("me/new", "original/new", 2)
+    answers = dict(fake.answers)
+    limit = github.GitHubError("Limit.", 1)
+    fake.answers["/repos/me/new"] = limit
+
+    def seen(some):
+        return [(repo["name"], repo["status"]) for repo in some.state()["repos"]]
+
+    expected = [("me/new", "waiting"), ("me/project", "up-to-date")]
+    state = refresh(center)
+    assert seen(center) == expected and state["skipped"] == [] and state["checked_at"]
+    with pytest.raises(ValueError, match="READY TO SYNC"):
+        center.sync([state["repos"][0]["id"]])
+    # It does not disappear after a restart, nor when GitHub gives no list at all.
+    again = center_module.Center(type(center.store)(center.store.file.parent))
+    assert seen(again) == expected
+    for path in fake.answers:
+        fake.answers[path] = limit
+    refresh(again)
+    assert seen(again) == expected
+
+    fake.answers = answers
+    refresh(again)
+    assert seen(again) == [("me/new", "up-to-date"), ("me/project", "up-to-date")]
 
 
 def test_automatic_check_never_starts_a_sync(fake, center, make_fork, timers, monkeypatch):

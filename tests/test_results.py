@@ -208,10 +208,12 @@ def test_settings_of_the_first_version_are_still_read(tmp_path):
     store = Store(tmp_path)
     store.add_account("me")
     data = json.loads(store.file.read_text("utf-8"))
-    del data["results"]
+    del data["results"], data["remembered"]
+    data["known"] = {"me": [{"name": "Me/one"}], "empty": [], "you/two": [{"name": "You/two"}]}
     store.file.write_text(json.dumps(data), "utf-8")
     again = Store(tmp_path)
     assert again.accounts == ["me"] and again.saved_results() == ("", {})
+    assert again.remembered == ["Me", "You/two"]
     assert not list(tmp_path.glob("*.damaged"))
 
 

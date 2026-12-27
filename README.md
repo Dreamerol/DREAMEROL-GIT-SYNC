@@ -30,7 +30,7 @@ The first time you synchronize, Git may open its own window and ask you to sign 
 
 ## How it works
 
-1. The app reads the public list of your forks from GitHub. This needs no sign-in; GitHub allows 60 such requests per hour. The first search needs one for each fork; after that the app remembers the originals. When the limit is reached, the app shows what it knows and continues by itself as soon as GitHub allows it. The last results of each account are saved and shown at once, with the time of their check, while a new check runs.
+1. The app reads the public list of your forks from GitHub. This needs no sign-in; GitHub allows 60 such requests per hour. The first search needs one for each fork; after that the app remembers the originals. When the limit is reached, the app shows what it knows and continues by itself as soon as GitHub allows it. The last results of each account are saved and shown at once, with the time of their check, while a new check runs. After **Sign out** you can choose a remembered account with one click; the × removes it from the list. A fork whose original GitHub has not named yet is shown as PENDING UPSTREAM.
 2. Git compares the last commits of the fork and the original. Only when they differ, it downloads the commits into the `data` folder of the app. For a large project the first download can take a while.
 3. After you confirm, Git sends the new commits to your fork on GitHub.
 

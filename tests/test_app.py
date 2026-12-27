@@ -106,6 +106,15 @@ def test_only_the_files_of_the_dashboard_are_served(app):
         assert app.ask("GET", path)[0] == 404
 
 
+def test_open_page_can_see_a_new_version(app, monkeypatch, tmp_path):
+    before = app.state()["version"]
+    assert before and app.state()["version"] == before
+    for name, _ in server_module.FILES.values():
+        (tmp_path / name).write_text("new", "utf-8")
+    monkeypatch.setattr(server_module, "DASHBOARD", tmp_path)
+    assert app.state()["version"] > before
+
+
 def test_wrong_requests_get_an_answer(app):
     assert app.ask("POST", "/api/refresh", [], POST)[0] == 400
     assert app.ask("POST", "/api/refresh", None, {**POST, "Content-Length": "999999"})[0] == 400
@@ -218,7 +227,7 @@ def test_new_choice_replaces_the_old_one_and_deletes_nothing(app, monkeypatch, f
 
     app.post("/api/source", text="github.com/me")
     assert chosen() == (["me"], [])
-    assert app.state()["notice"]["text"] == "No forks were found."
+    assert app.state()["notice"]["text"].startswith("me has no public forks yet.")
     app.post("/api/source", text=str(forks_folder))
     assert chosen() == ([], [str(forks_folder.resolve())])
     app.post("/api/source", text="Other")
@@ -272,10 +281,39 @@ def test_profile_picture_of_the_chosen_account(app, monkeypatch):
     monkeypatch.setattr(server_module.github, "picture", picture)
     assert app.ask("GET", "/avatar")[0] == 404 and asked == []
     app.post("/api/source", text="github.com/me/project")
-    status, data, headers = app.ask("GET", "/avatar?of=someone-else")
+    assert app.ask("GET", "/avatar?of=someone-else")[0] == 404 and asked == []
+    status, data, headers = app.ask("GET", "/avatar?of=me%2Fproject")
     assert (status, data, headers["Content-Type"]) == (200, b"picture", "image/png")
-    assert app.ask("GET", "/avatar")[0] == 404
+    assert app.ask("GET", "/avatar?of=Me%2FProject")[0] == 404
     assert asked == ["me", "me"]
+
+
+def test_accounts_are_remembered_after_sign_out(app, monkeypatch):
+    fork = {"name": "Me/one", "parent": "them/one", "organization": False}
+    answers = {"me": ([fork], [], None), "you": ([], [], None)}
+
+    def find_forks(name, _parents):
+        if name.lower() not in answers:
+            raise server_module.github.GitHubError("GitHub allows only 60 questions.")
+        return answers[name.lower()]
+
+    monkeypatch.setattr(server_module.github, "find_forks", find_forks)
+    monkeypatch.setattr(center_module.engine, "add_github_forks", lambda *_: [])
+    monkeypatch.setattr(server_module.github, "picture", lambda _: ("image/png", b"picture"))
+    for name in ("me", "you", "not-confirmed", "ME"):
+        app.post("/api/source", text=name)
+        app.center.wait()
+    app.post("/api/sign-out")
+    app.center.wait()
+    state = app.state()
+    assert state["accounts"] == [] and state["remembered"] == ["Me", "you"]
+    assert app.ask("GET", "/avatar?of=you")[0] == 200
+    assert app.ask("GET", "/avatar?of=not-confirmed")[0] == 404
+
+    app.post("/api/forget", name="me")
+    store = app.center.store
+    assert app.state()["remembered"] == ["you"] and "me" not in store.known
+    assert type(store)(store.file.parent).remembered == ["you"]
 
 
 def test_sign_out_and_back_shows_the_forks_again_during_the_limit(app, monkeypatch):
