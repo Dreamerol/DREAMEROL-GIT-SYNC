@@ -86,13 +86,14 @@ class Center:
         return {**repo.public(), "old": False}
 
     def _history(self, rows):
-        """Return only the syncs of the chosen account."""
+        """Return the forks of the last sync of the chosen account, in the order of the sync."""
         names = {row["name"] for row in rows}
         owners = {account.split("/")[0].lower() for account in self.store.accounts}
-        return [
+        own = [
             entry for entry in self.store.history
             if entry["name"] in names or entry["name"].split("/")[0].lower() in owners
-        ][:20]
+        ]
+        return [entry for entry in reversed(own) if entry["time"] == own[0]["time"]]
 
     def _start(self, kind, work):
         with self._lock:
@@ -211,12 +212,14 @@ class Center:
         self._change_job(total=len(chosen))
         results = []
         unsaved = False
+        # One time for all forks of this sync, so that the history can show them together.
+        started = datetime.now(timezone.utc).isoformat(timespec="milliseconds")
         for repo in chosen:
             self._change_job(current=repo.name)
             result, message = engine.sync(repo)
             results.append(result)
             try:
-                self.store.add_result(repo, result, message)
+                self.store.add_result(repo, result, message, started)
             except OSError:
                 unsaved = True
             self._one_done()

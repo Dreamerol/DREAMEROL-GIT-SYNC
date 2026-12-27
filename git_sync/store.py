@@ -3,7 +3,6 @@
 import json
 import os
 import threading
-from datetime import datetime, timezone
 from pathlib import Path
 
 from git_sync import github
@@ -184,11 +183,16 @@ class Store:
                 del self.results[old]
             self._save()
 
-    def add_result(self, repo, result, message):
-        now = datetime.now(timezone.utc).isoformat(timespec="seconds")
+    def add_result(self, repo, result, message, time):
+        """Remember one fork of a sync; all forks of the same sync have the same time."""
         with self._lock:
-            entry = {"time": now, "name": repo.name, "result": result, "message": message}
-            self.history = [entry, *self.history][:HISTORY_LENGTH]
+            entry = {"time": time, "name": repo.name, "result": result, "message": message}
+            kept = [entry, *self.history]
+            # A long sync is never cut; only older ones are dropped.
+            self.history = [
+                old for place, old in enumerate(kept)
+                if place < HISTORY_LENGTH or old.get("time") == time
+            ]
             if result == "synced":
-                self.last_sync[repo.id] = now
+                self.last_sync[repo.id] = time
             self._save()

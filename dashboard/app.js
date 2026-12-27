@@ -292,8 +292,8 @@ function renderRows() {
         row.append(cell, name, status, info, upstream, make("div", "repo-meta repo-last-sync", when(repo.last_sync)));
         return row;
     });
-    if (!rows.length) {
-        const text = state.repos.length ? "No fork matches the search." : state.job ? "Looking for forks..." : waiting() ? `Your forks appear here by themselves at ${state.continues_at}.` : "No forks yet.";
+    if (!state.repos.length) {
+        const text = state.job ? "Looking for forks..." : waiting() ? `Your forks appear here by themselves at ${state.continues_at}.` : "No forks yet.";
         rows.push(make("li", "repo-meta", text));
     }
     $("repo-list").replaceChildren(...rows);
