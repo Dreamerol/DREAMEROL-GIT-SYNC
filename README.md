@@ -174,11 +174,30 @@ Enter your GitHub name. DREAMEROL GIT SYNC finds your public forks, compares the
 
 
 
+## Requirements
+
+- Python 3.11 or newer
+- Git, already able to push to your forks (HTTPS or SSH)
+
+Nothing else has to be installed.
+
+## Quick start
+
+```bash
+git clone https://github.com/Dreamerol/DREAMEROL-GIT-SYNC.git
+cd DREAMEROL-GIT-SYNC
+python start.py
+```
+
+The app opens at `http://127.0.0.1:8002/`. Press **GET STARTED**, enter your GitHub name or the address of your profile, and press **FIND MY FORKS**. The check starts by itself. **Sign out** leaves the account, so that you can enter another one. Press **Ctrl+C** in the terminal to stop the app.
+
+The first time you synchronize, Git may open its own window and ask you to sign in to GitHub, as it does for `git push`. The app never sees your password.
+
+
+
 
 <br>
 <br>
-
-
 
 
 
@@ -206,26 +225,6 @@ Enter your GitHub name. DREAMEROL GIT SYNC finds your public forks, compares the
 
 
 
-
-
-## Requirements
-
-- Python 3.11 or newer
-- Git, already able to push to your forks (HTTPS or SSH)
-
-Nothing else has to be installed.
-
-## Quick start
-
-```bash
-git clone https://github.com/Dreamerol/DREAMEROL-GIT-SYNC.git
-cd DREAMEROL-GIT-SYNC
-python start.py
-```
-
-The app opens at `http://127.0.0.1:8002/`. Press **GET STARTED**, enter your GitHub name or the address of your profile, and press **FIND MY FORKS**. The check starts by itself. **Sign out** leaves the account, so that you can enter another one. Press **Ctrl+C** in the terminal to stop the app.
-
-The first time you synchronize, Git may open its own window and ask you to sign in to GitHub, as it does for `git push`. The app never sees your password.
 
 ## How it works
 
