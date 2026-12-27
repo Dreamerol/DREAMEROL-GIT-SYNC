@@ -1,0 +1,237 @@
+# ============================================================
+# PRIVATE DOCUMENTATION — NEVER PUBLISH
+# ============================================================
+
+CURRENT_STATUS.md
+DECISIONS.md
+WORKLOG.md
+PRIVATE_NOTES.md
+INTERNAL_NOTES.md
+LOCAL_NOTES.md
+
+docs/WORKLOG/
+WORKLOG/
+
+# ============================================================
+# SECRETS AND CREDENTIALS
+# ============================================================
+
+.env
+.env.*
+!.env.example
+!.env.sample
+.envrc
+
+secrets/
+credentials/
+private_keys/
+credentials.json
+token.json
+*.pem
+*.key
+.pypirc
+
+# ============================================================
+# LOCAL DATABASES AND PRIVATE DATA
+# ============================================================
+
+*.sqlite
+*.sqlite3
+*.db
+
+data/
+
+# ============================================================
+# BACKUPS AND LOCAL EXPORTS
+# ============================================================
+
+backups/
+backup/
+local_exports/
+
+# ============================================================
+# PYTHON — BYTE-CODE AND EXTENSIONS
+# ============================================================
+
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+*.sage.py
+cython_debug/
+
+# ============================================================
+# PYTHON — ENVIRONMENTS
+# ============================================================
+
+.venv/
+venv/
+env/
+ENV/
+env.bak/
+venv.bak/
+__pypackages__/
+
+# ============================================================
+# PYTHON — PACKAGING AND DISTRIBUTION
+# ============================================================
+
+.Python
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+share/python-wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+MANIFEST
+*.manifest
+*.spec
+
+pip-log.txt
+pip-delete-this-directory.txt
+pip-wheel-metadata/
+
+# ============================================================
+# PYTHON — TESTING AND COVERAGE
+# ============================================================
+
+.pytest_cache/
+.hypothesis/
+.tox/
+.nox/
+.coverage
+.coverage.*
+htmlcov/
+cover/
+*.cover
+*.py.cover
+*.lcov
+nosetests.xml
+coverage.xml
+
+# ============================================================
+# PYTHON — TYPE CHECKERS AND LINTERS
+# ============================================================
+
+.mypy_cache/
+.dmypy.json
+dmypy.json
+.pyre/
+.pytype/
+.ruff_cache/
+
+# ============================================================
+# PYTHON — IDE AND NOTEBOOKS
+# ============================================================
+
+.ipynb_checkpoints/
+profile_default/
+ipython_config.py
+.spyderproject
+.spyproject
+.ropeproject/
+.ipython/
+
+# ============================================================
+# PYTHON — FRAMEWORKS AND TOOLS
+# ============================================================
+
+.pybuilder/
+.scrapy/
+.abstra/
+.pdm-python
+.pdm-build/
+.pixi/*
+!.pixi/config.toml
+
+marimo/_static/
+marimo/_lsp/
+__marimo__/
+
+.streamlit/secrets.toml
+
+# ============================================================
+# NODE.JS AND FRONTEND
+# ============================================================
+
+node_modules/
+.next/
+.nuxt/
+out/
+coverage/
+npm-debug.log*
+yarn-debug.log*
+pnpm-debug.log*
+
+# ============================================================
+# LOGS AND TEMPORARY FILES
+# ============================================================
+
+*.log
+*.trace
+*.tmp
+*.temp
+*.bak
+*.backup
+*.old
+*.pid
+*.rdb
+*.aof
+tempCodeRunnerFile.py
+
+# ============================================================
+# SERVICES AND LOCAL RUNTIME DATA
+# ============================================================
+
+celerybeat-schedule*
+celerybeat.pid
+mnesia/
+rabbitmq/
+rabbitmq-data/
+activemq-data/
+
+.cache/
+.runtime/
+.local/
+
+# ============================================================
+# IDE AND EDITOR FILES
+# ============================================================
+
+.vscode/
+.idea/
+
+# ============================================================
+# DOCUMENTATION BUILDS
+# ============================================================
+
+docs/_build/
+/site
+target/
+
+# ============================================================
+# OPERATING SYSTEM
+# ============================================================
+
+.DS_Store
+Thumbs.db
+desktop.ini
+Desktop.ini
+
+# ============================================================
+# FRAMEWORK LOCAL DATA
+# ============================================================
+
+local_settings.py
+instance/
+.webassets-cache/

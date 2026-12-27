@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#07090d">
+    <title>DREAMEROL GIT SYNC - Dashboard</title>
+    <link rel="stylesheet" href="/dashboard.css">
+    <script type="module" src="/theme_guard.js"></script>
+</head>
+<body>
+    <main class="dashboard">
+        <nav class="top-strip" aria-label="Dashboard navigation">
+            <div class="brand" aria-label="GIT SYNC CENTER by DREAMEROL">
+                <span class="brand-mark" aria-hidden="true"></span>
+                <span class="brand-primary">GIT SYNC CENTER</span>
+                <a class="brand-secondary" href="https://github.com/Dreamerol/" target="_blank" rel="noopener noreferrer">by DREAMEROL</a>
+            </div>
+
+            <div class="account-row">
+                <div class="account-block">
+                    <img id="user-avatar" alt="" hidden>
+                    <svg class="github-icon" viewBox="0 0 24 24" aria-hidden="true">
+                        <path d="M12 0.5A11.5 11.5 0 0 0 8.36 23.1c0.58 0.1 0.79-0.25 0.79-0.56v-2.1c-3.2 0.7-3.88-1.37-3.88-1.37-0.52-1.33-1.28-1.69-1.28-1.69-1.05-0.72 0.08-0.7 0.08-0.7 1.16 0.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36 0.96 0.1-0.75 0.4-1.26 0.73-1.55-2.56-0.29-5.25-1.28-5.25-5.7 0-1.26 0.45-2.29 1.19-3.1-0.12-0.29-0.52-1.46 0.11-3.05 0 0 0.97-0.31 3.18 1.18a11 11 0 0 1 5.79 0c2.2-1.49 3.17-1.18 3.17-1.18 0.63 1.59 0.24 2.76 0.12 3.05 0.74 0.81 1.18 1.84 1.18 3.1 0 4.43-2.69 5.4-5.26 5.69 0.41 0.36 0.78 1.06 0.78 2.14v3.17c0 0.31 0.21 0.67 0.8 0.56A11.5 11.5 0 0 0 12 0.5Z"></path>
+                    </svg>
+                    <a id="source-name" class="source-name" target="_blank" rel="noopener noreferrer" hidden></a>
+                    <button type="button" id="signout-button" class="ghost-button" title="Leave this account and enter another one. Nothing is deleted, and Git stays signed in.">Sign out</button>
+                </div>
+            </div>
+        </nav>
+
+        <header class="hero-card">
+            <a class="hero-art-link" href="https://github.com/Dreamerol/" target="_blank" rel="noopener noreferrer"><img class="hero-art" src="/hero.jpg" alt="Moonlit fantasy artwork with a girl, her dog, a crescent moon and an illuminated city"></a>
+            <div class="hero-controls">
+                <section class="hero-action" aria-label="Synchronization actions">
+                    <button type="button" id="sync-button" class="hero-sync-button hero-sync-button--chosen" aria-label="SYNC CHOSEN" disabled>
+                        <svg class="button-icon" viewBox="0 0 24 24" aria-hidden="true">
+                            <path d="M4 12a8 8 0 0 1 13.7-5.7"></path>
+                            <path d="M18 4v3h-3"></path>
+                            <path d="M20 12a8 8 0 0 1-13.7 5.7"></path>
+                            <path d="M6 20v-3h3"></path>
+                        </svg>
+                        <span class="sync-title">SYNC CHOSEN</span>
+                    </button>
+                    <button type="button" id="sync-all-button" class="hero-sync-button hero-sync-button--all" aria-label="SYNC ALL" disabled>
+                        <svg class="button-icon" viewBox="0 0 24 24" aria-hidden="true">
+                            <path d="M4 12a8 8 0 0 1 13.7-5.7"></path>
+                            <path d="M18 4v3h-3"></path>
+                            <path d="M20 12a8 8 0 0 1-13.7 5.7"></path>
+                            <path d="M6 20v-3h3"></path>
+                        </svg>
+                        <span class="sync-title">SYNC ALL</span>
+                    </button>
+                </section>
+                <div id="sync-eligible-count" class="sync-eligible-count" aria-live="polite">No READY TO SYNC forks</div>
+            </div>
+        </header>
+
+        <section id="progress" class="progress-panel" aria-label="Check progress" hidden>
+            <span class="spinner" aria-hidden="true"></span>
+            <strong id="progress-label">Checking repositories...</strong>
+            <span id="progress-count" class="progress-count">0 / 0</span>
+            <p id="progress-current" class="current-repo"></p>
+        </section>
+
+        <p id="status-message" class="status-message" role="status" aria-live="polite">Loading...</p>
+
+        <section id="first-step" class="panel first-step" aria-labelledby="first-step-heading" hidden>
+            <h2 id="first-step-heading">LET'S GET YOUR FORKS IN SYNC</h2>
+            <p>Enter your GitHub username or profile URL. We'll find your public forks.</p>
+            <form id="first-step-form" class="first-step-form">
+                <input type="text" id="first-step-text" placeholder="github.com/YourName" aria-label="GitHub username or profile URL" autocomplete="off" spellcheck="false">
+                <button type="submit" id="first-step-button" class="refresh-button first-step-button">FIND MY FORKS</button>
+            </form>
+            <p class="panel-hint">No password and no token. Nothing changes until you press SYNC and confirm.</p>
+        </section>
+
+        <section class="stats" aria-label="Fork counters">
+            <article class="stat stat-total" title="All forks that were found.">
+                <span class="stat-label">TOTAL FORKS</span>
+                <strong id="stat-total" class="stat-value">0</strong>
+            </article>
+            <article class="stat stat-ok" title="Forks with the same last commit as the original.">
+                <span class="stat-label">UP TO DATE</span>
+                <strong id="stat-up-to-date" class="stat-value">0</strong>
+            </article>
+            <article class="stat stat-warn" title="Forks that only miss commits of the original. Safe to synchronize.">
+                <span class="stat-label">READY TO SYNC</span>
+                <strong id="stat-to-be-synced" class="stat-value">0</strong>
+            </article>
+            <article class="stat stat-danger" title="Forks with their own commits. They are never synchronized automatically.">
+                <span class="stat-label">UNSYNCABLE</span>
+                <strong id="stat-unsyncable" class="stat-value">0</strong>
+            </article>
+        </section>
+
+        <section class="panel repo-panel" aria-labelledby="repo-heading">
+            <div class="panel-header">
+                <div>
+                    <h2 id="repo-heading">FORKED REPOSITORIES</h2>
+                    <p class="panel-hint">Your forks and the original repositories they come from.</p>
+                </div>
+                <div class="repo-tools">
+                    <button type="button" id="refresh-button" class="refresh-button" title="Look for forks and check them again. Nothing is modified." disabled>REFRESH</button>
+                    <input type="search" id="repo-search" placeholder="Search repositories" aria-label="Search repositories">
+                    <div class="status-filter" id="status-filter" data-value="all">
+                        <button type="button" id="status-filter-trigger" class="status-filter-trigger" aria-haspopup="listbox" aria-expanded="false" aria-controls="status-filter-menu" aria-label="Filter by status">
+                            <span id="status-filter-value" class="status-filter-value">ALL</span>
+                            <svg class="status-filter-caret" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M4 6l4 4 4-4" /></svg>
+                        </button>
+                        <ul id="status-filter-menu" class="status-filter-menu" role="listbox" aria-label="Filter by status" tabindex="-1" hidden>
+                            <li role="option" class="status-filter-option is-selected" data-value="all" aria-selected="true" tabindex="0">ALL</li>
+                            <li role="option" class="status-filter-option" data-value="up-to-date" aria-selected="false" tabindex="-1">UP TO DATE</li>
+                            <li role="option" class="status-filter-option" data-value="ready" aria-selected="false" tabindex="-1">READY TO SYNC</li>
+                            <li role="option" class="status-filter-option" data-value="unsyncable" aria-selected="false" tabindex="-1">UNSYNCABLE</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+            <ul id="repo-list" class="repo-list"></ul>
+            <details id="skipped" class="skipped" hidden>
+                <summary id="skipped-title"></summary>
+                <ul id="skipped-list" class="compact-list"></ul>
+                <div id="skipped-help">
+                    <p class="panel-hint">Is a folder without "upstream" your fork? Tell Git where the original is, then press REFRESH:</p>
+                    <code>git remote add upstream https://github.com/OWNER/REPO.git</code>
+                </div>
+            </details>
+        </section>
+
+        <section id="final-summary" class="final-summary" aria-label="Final check summary" aria-live="polite">
+            <div class="summary-head">
+                <h2>FINAL CHECK SUMMARY</h2>
+                <span id="summary-status" class="summary-status"></span>
+            </div>
+            <div class="summary-grid">
+                <div><span>FORKS CHECKED</span><strong id="summary-total">0</strong></div>
+                <div><span>UP TO DATE</span><strong id="summary-up-to-date">0</strong></div>
+                <div><span>READY TO SYNC</span><strong id="summary-to-be-synced">0</strong></div>
+                <div><span>UNSYNCABLE</span><strong id="summary-unsyncable">0</strong></div>
+            </div>
+            <p id="summary-attention" class="summary-attention" hidden></p>
+            <p id="ahead-note" class="ahead-note" hidden></p>
+        </section>
+
+        <details class="activity-details">
+            <summary>
+                <span class="summary-row">
+                    <span class="activity-summary-label">Sync history and last result</span>
+                    <a class="activity-credit" href="https://github.com/Dreamerol/" target="_blank" rel="noopener noreferrer">Made with ❤️ by Dreamerol</a>
+                </span>
+            </summary>
+            <ul id="sync-history" class="compact-list activity-dropdown-result"></ul>
+        </details>
+    </main>
+    <div id="sync-confirm-modal" class="confirm-modal" role="dialog" aria-modal="true" aria-labelledby="sync-confirm-title" aria-describedby="sync-confirm-message" hidden>
+        <div id="sync-confirm-backdrop" class="confirm-modal__backdrop" aria-hidden="true"></div>
+        <div class="confirm-modal__panel" role="document">
+            <h2 id="sync-confirm-title" class="confirm-modal__title">Confirm Live Sync</h2>
+            <p id="sync-confirm-message" class="confirm-modal__message"></p>
+            <div class="confirm-modal__actions">
+                <button type="button" id="sync-confirm-cancel" class="confirm-modal__button confirm-modal__button--cancel">Cancel</button>
+                <button type="button" id="sync-confirm-confirm" class="confirm-modal__button confirm-modal__button--confirm">Confirm Sync</button>
+            </div>
+        </div>
+    </div>
+    <script type="module" src="/app.js"></script>
+</body>
+</html>
