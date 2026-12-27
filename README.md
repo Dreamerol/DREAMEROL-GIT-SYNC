@@ -4,14 +4,30 @@
   <img src="dashboard/hero.jpg" width="100%" alt="Moonlit fantasy artwork with a girl, her dog, a crescent moon and an illuminated city">
 </p>
 
+
+
+<br>
+<br>
+
+
 **Keep your forks up to date with the Git you already have.**
 No GitHub App, no OAuth sign-in and no token to create.
 
 Enter your GitHub name. DREAMEROL GIT SYNC finds your public forks, compares them with their original repositories, and sends the missing commits to your forks on GitHub when you confirm.
 
+
+<br>
+<br>
+
+
 <p align="center">
-  <img src="docs/dashboard.jpg" width="85%" alt="The Dashboard with four example forks, two of them READY TO SYNC">
+  <img src="docs/dashboard.jpg" width="100%" alt="The Dashboard with four example forks, two of them READY TO SYNC">
 </p>
+
+
+<br>
+<br>
+
 
 ## Requirements
 
