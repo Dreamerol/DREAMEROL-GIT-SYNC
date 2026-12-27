@@ -283,6 +283,11 @@ The tests use temporary Git repositories. They need no network and no GitHub acc
 
 
 
+
+<br>
+
+
+
 ## 📜 License and author information
 
 This project is licensed under the MIT License.
