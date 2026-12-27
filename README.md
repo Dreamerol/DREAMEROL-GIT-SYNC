@@ -217,22 +217,32 @@ The first time you synchronize, Git may open its own window and ask you to sign 
 
 
 
+
+<p align="center">
+  <img src="https://raw.githubusercontent.com/Dreamerol/DREAMEROL-GIT-SYNC/8a11ca1d4faf0069446a9a6b73581c9a27133920/assets/SCR_2.jpg"
+ width="100%"   alt = "Mihaela Koseva (Михаела Косева) • Sofia University (Софийски университет) • SMG (СМГ) • Sofia • GitHub: Dreamerol • github.com/Dreamerol • LinkedIn: Mihaela Koseva • Software Engineering • AI Engineer • Applied Machine Learning • Data Science • Python • C++ • Java • SQL • Mihaela Koseva (Михаела Косева)" >
+</p>  
+
+
+
+
+
+
+<br>
+<br>
+
+
+
+
+
+
+
 <p align="center">
   <img src="https://raw.githubusercontent.com/Dreamerol/DREAMEROL-GIT-SYNC/a9f308c20d16ee06276d2109ce2b3bc7d1b42a89/assets/SCR_3.jpg"
  width="100%"   alt = "Mihaela Koseva (Михаела Косева) • Sofia University (Софийски университет) • SMG (СМГ) • Sofia • GitHub: Dreamerol • github.com/Dreamerol • LinkedIn: Mihaela Koseva • Software Engineering • AI Engineer • Applied Machine Learning • Data Science • Python • C++ • Java • SQL • Mihaela Koseva (Михаела Косева)" >
 </p>  
 
 
-
-<br>
-<br>
-
-
-
-<p align="center">
-  <img src="https://raw.githubusercontent.com/Dreamerol/DREAMEROL-GIT-SYNC/8a11ca1d4faf0069446a9a6b73581c9a27133920/assets/SCR_2.jpg"
- width="100%"   alt = "Mihaela Koseva (Михаела Косева) • Sofia University (Софийски университет) • SMG (СМГ) • Sofia • GitHub: Dreamerol • github.com/Dreamerol • LinkedIn: Mihaela Koseva • Software Engineering • AI Engineer • Applied Machine Learning • Data Science • Python • C++ • Java • SQL • Mihaela Koseva (Михаела Косева)" >
-</p>  
 
 
 
