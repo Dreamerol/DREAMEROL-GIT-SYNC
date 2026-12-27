@@ -198,8 +198,6 @@ The first time you synchronize, Git may open its own window and ask you to sign 
 
 
 
-
-<br>
 <br>
 
 
@@ -209,11 +207,6 @@ The first time you synchronize, Git may open its own window and ask you to sign 
   <img src="https://raw.githubusercontent.com/Dreamerol/DREAMEROL-GIT-SYNC/bff2aac7e07ed3b682a68d4ff17335c506eac872/assets/SCR_1.jpg" width="100%" alt="The Dashboard of DREAMEROL GIT SYNC with the list of forks and their states">
 </p>
 
-
-
-
-<br>
-<br>
 
 
 
@@ -227,16 +220,6 @@ The first time you synchronize, Git may open its own window and ask you to sign 
 
 
 
-
-<br>
-<br>
-
-
-
-
-
-
-
 <p align="center">
   <img src="https://raw.githubusercontent.com/Dreamerol/DREAMEROL-GIT-SYNC/a9f308c20d16ee06276d2109ce2b3bc7d1b42a89/assets/SCR_3.jpg"
  width="100%"   alt = "Mihaela Koseva (Михаела Косева) • Sofia University (Софийски университет) • SMG (СМГ) • Sofia • GitHub: Dreamerol • github.com/Dreamerol • LinkedIn: Mihaela Koseva • Software Engineering • AI Engineer • Applied Machine Learning • Data Science • Python • C++ • Java • SQL • Mihaela Koseva (Михаела Косева)" >
@@ -244,11 +227,6 @@ The first time you synchronize, Git may open its own window and ask you to sign 
 
 
 
-
-
-
-<br>
-<br>
 
 
 
