@@ -228,9 +228,10 @@ The first time you synchronize, Git may open its own window and ask you to sign 
  width="100%"   alt = "Mihaela Koseva (Михаела Косева) • Sofia University (Софийски университет) • SMG (СМГ) • Sofia • GitHub: Dreamerol • github.com/Dreamerol • LinkedIn: Mihaela Koseva • Software Engineering • AI Engineer • Applied Machine Learning • Data Science • Python • C++ • Java • SQL • Mihaela Koseva (Михаела Косева)" >
 </p>  
 
----
 
-<br>
+
+
+---
 
 
 
