@@ -174,7 +174,7 @@ Enter your GitHub name. DREAMEROL GIT SYNC finds your public forks, compares the
 
 
 <p align="center">
-  <img src="docs/dashboard.jpg" width="100%" alt="The Dashboard with four example forks, two of them READY TO SYNC">
+  <img src="https://raw.githubusercontent.com/Dreamerol/DREAMEROL-GIT-SYNC/6947e2dcdc6606597e27ea7aefa1e5e7177a5130/docs/1.jpg" width="100%" alt="The Dashboard with four example forks, two of them READY TO SYNC">
 </p>
 
 
