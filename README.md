@@ -212,6 +212,7 @@ The first time you synchronize, Git may open its own window and ask you to sign 
 
 
 
+<br>
 
 
 
@@ -221,6 +222,7 @@ The first time you synchronize, Git may open its own window and ask you to sign 
 
 
 
+<br>
 
 
 <p align="center">
@@ -230,6 +232,7 @@ The first time you synchronize, Git may open its own window and ask you to sign 
 
 
 
+<br>
 
 
 
