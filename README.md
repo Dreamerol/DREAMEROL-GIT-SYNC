@@ -172,7 +172,6 @@ Enter your GitHub name. DREAMEROL GIT SYNC finds your public forks, compares the
 
 
 <br>
-<br>
 
 
 
@@ -189,8 +188,6 @@ Enter your GitHub name. DREAMEROL GIT SYNC finds your public forks, compares the
 
 
 
-
-<br>
 <br>
 
 
