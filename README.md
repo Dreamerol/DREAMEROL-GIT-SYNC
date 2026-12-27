@@ -144,6 +144,7 @@ alt="Mihaela Koseva (Михаела Косева) • Sofia University (Софи
 
 
 <br>
+<br>
 
 
 
@@ -169,8 +170,10 @@ No GitHub App, no OAuth sign-in and no token to create.
 Enter your GitHub name. DREAMEROL GIT SYNC finds your public forks, compares them with their original repositories, and sends the missing commits to your forks on GitHub when you confirm.
 
 
+
 <br>
 <br>
+
 
 
 <p align="center">
