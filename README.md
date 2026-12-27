@@ -9,6 +9,10 @@ No GitHub App, no OAuth sign-in and no token to create.
 
 Enter your GitHub name. DREAMEROL GIT SYNC finds your public forks, compares them with their original repositories, and sends the missing commits to your forks on GitHub when you confirm.
 
+<p align="center">
+  <img src="docs/dashboard.jpg" width="85%" alt="The Dashboard with four example forks, two of them READY TO SYNC">
+</p>
+
 ## Requirements
 
 - Python 3.11 or newer
@@ -36,7 +40,7 @@ The first time you synchronize, Git may open its own window and ask you to sign 
 
 ## Private forks and SSH
 
-Private forks are not in the public list, and forks from the list use HTTPS. For a private fork, or for SSH, type the full path of the folder with your own clones where you would enter a GitHub username. Each clone needs two remotes: `origin` is your fork, `upstream` is the original.
+Private forks and profiles that GitHub hides from the public are not in the public list, and forks from the list use HTTPS. For a private fork, or for SSH, type the full path of the folder with your own clones where you would enter a GitHub username. Each clone needs two remotes: `origin` is your fork, `upstream` is the original.
 
 ```bash
 git clone git@github.com:YOU/PROJECT.git
@@ -50,6 +54,7 @@ git remote add upstream https://github.com/OWNER/PROJECT.git
 |---|---|
 | UP TO DATE | The fork has the same last commit as the original. |
 | READY TO SYNC | The fork only misses commits of the original. |
+| PENDING UPSTREAM | GitHub has not named the original of the fork yet. The app asks again at the next check. |
 | UNSYNCABLE | The fork has commits of its own, or no branch with the name of the original's main branch. It is never changed. |
 | NOT CHECKED | The check failed. The reason is shown next to the fork. |
 
