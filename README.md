@@ -164,7 +164,7 @@ alt="Mihaela Koseva (Михаела Косева) • Sofia University (Софи
 
 
 
-### Keep your GitHub forks synchronized effortlessly.
+## Keep your GitHub forks synchronized effortlessly
 
 
 **Keep your forks up to date with the Git you already have.**
