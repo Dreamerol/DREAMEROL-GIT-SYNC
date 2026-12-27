@@ -164,6 +164,9 @@ alt="Mihaela Koseva (Михаела Косева) • Sofia University (Софи
 
 
 
+### Keep your GitHub forks synchronized effortlessly.
+
+
 **Keep your forks up to date with the Git you already have.**
 No GitHub App, no OAuth sign-in and no token to create.
 
