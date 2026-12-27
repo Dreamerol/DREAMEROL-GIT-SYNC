@@ -302,7 +302,7 @@ Synchronize your forks. Simplify your workflow.
 
 Made with ❤️ by Dreamerol.
 
-🌙 DREAMEROL SYNC
+🌙 DREAMEROL GIT SYNC
 
 Synchronize your forks. Simplify your workflow.
 
