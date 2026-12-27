@@ -301,9 +301,11 @@ def check(repo):
     return repo
 
 
-def check_all(repos, on_done=lambda repo: None):
-    """Check several forks at the same time."""
+def check_all(repos, on_done=lambda repo: None, stopped=lambda: False):
+    """Check several forks at the same time; "stopped" can end the check early."""
     def one(repo):
+        if stopped():
+            return
         check(repo)
         on_done(repo)
 

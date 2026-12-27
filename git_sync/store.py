@@ -10,6 +10,7 @@ from git_sync import github
 
 DATA_FOLDER = Path(__file__).resolve().parents[1] / "data"
 HISTORY_LENGTH = 50
+SAVED_RESULTS = 10
 
 
 def is_path(text):
@@ -44,6 +45,7 @@ class Store:
             self.last_sync = dict(data["last_sync"])
             self.parents = dict(data["parents"])
             self.known = dict(data["known"])
+            self.results = dict(data.get("results", {}))  # Missing in the first version.
         except FileNotFoundError:
             pass
         except (OSError, ValueError, KeyError, TypeError):
@@ -59,22 +61,28 @@ class Store:
         self.last_sync = {}
         self.parents = {}  # The original of each fork, by the number GitHub gave it.
         self.known = {}  # The last list of forks, for when GitHub does not answer.
+        self.results = {}  # The last finished check of each account.
+        self._answers = {}
 
     def _save(self):
         self.file.parent.mkdir(parents=True, exist_ok=True)
         temporary = self.file.with_suffix(".tmp")
-        names = ("accounts", "folders", "history", "last_sync", "parents", "known")
+        names = ("accounts", "folders", "history", "last_sync", "parents", "known", "results")
         data = {name: getattr(self, name) for name in names}
         temporary.write_text(json.dumps(data, ensure_ascii=False, indent=2), "utf-8")
         os.replace(temporary, self.file)
 
-    def add_account(self, text, forks=()):
+    def add_account(self, text, answer=None):
+        """Choose an account; "answer" is what GitHub just said, so it is not asked twice."""
         name = github.parse(text)
+        forks = answer[0] if answer else ()
         with self._lock:
             if forks:
                 new = {fork["name"] for fork in forks}
                 old = [f for f in self.known.get(name.lower(), []) if f["name"] not in new]
                 self.known[name.lower()] = list(forks) + old
+            if answer:
+                self._answers = {name.lower(): answer}
             if name.lower() not in (known.lower() for known in self.accounts):
                 self.accounts.append(name)
                 self._save()
@@ -83,7 +91,8 @@ class Store:
     def find_forks(self, account):
         """Ask GitHub for the forks; without an answer use the last list."""
         try:
-            forks, left_out, problem = github.find_forks(account, self.parents)
+            answer = self._answers.pop(account.lower(), None)
+            forks, left_out, problem = answer or github.find_forks(account, self.parents)
         except github.GitHubError as error:
             forks = self.known.get(account.lower(), [])
             note = " The last known list is shown." if forks else ""
@@ -119,6 +128,26 @@ class Store:
         with self._lock:
             self.accounts = [a for a in self.accounts if a.lower() == source.lower()]
             self.folders = [f for f in self.folders if f == source]
+            self._save()
+
+    def _source(self):
+        return "|".join([*self.accounts, *self.folders]).lower()
+
+    def saved_results(self):
+        """Return (time, forks) of the last finished check of the chosen account."""
+        saved = self.results.get(self._source())
+        try:
+            return saved["checked_at"], {row["id"]: dict(row) for row in saved["repos"]}
+        except (KeyError, TypeError, ValueError):
+            return "", {}
+
+    def save_results(self, checked_at, rows):
+        with self._lock:
+            source = self._source()
+            self.results.pop(source, None)
+            self.results[source] = {"checked_at": checked_at, "repos": rows}
+            for old in list(self.results)[:-SAVED_RESULTS]:
+                del self.results[old]
             self._save()
 
     def add_result(self, repo, result, message):

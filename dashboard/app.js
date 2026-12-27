@@ -45,6 +45,13 @@ function link(url, text, className) {
 }
 
 const when = (iso) => (iso ? new Date(iso).toLocaleString() : "never");
+// Today only the hour, so that an older result always shows its date.
+function lastChecked(iso) {
+    if (!iso) return "NOT COMPLETE YET";
+    const time = new Date(iso);
+    const hour = time.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+    return time.toDateString() === new Date().toDateString() ? hour : `${time.toLocaleDateString()} ${hour}`;
+}
 const forks = (number) => `${number} fork${number === 1 ? "" : "s"}`;
 const sources = () => [
     ...state.accounts.map((value) => ({ kind: "account", value })),
@@ -52,8 +59,10 @@ const sources = () => [
 ];
 // Nothing is known yet, so a zero would be wrong.
 const waiting = () => !state.repos.length && !!state.continues_at;
-const ready = () => (state ? state.repos.filter((repo) => repo.status === "ready") : []);
+const ready = () => (state ? state.repos.filter((repo) => repo.status === "ready" && !repo.old) : []);
 const chosen = () => ready().filter((repo) => selected.has(repo.id));
+// Another account can be chosen during a check, but not during a sync.
+const syncing = () => !state || (!!state.job && state.job.kind === "sync") || sending || offline;
 const locked = () => !state || !!state.job || sending || offline;
 
 async function request(path, body) {
@@ -155,7 +164,13 @@ function renderNumbers() {
         $(`stat-${name}`).textContent = waiting() ? "–" : number;
         $(`summary-${name}`).textContent = waiting() ? "–" : checked;
     }
-    $("summary-status").textContent = state.job ? "Working..." : "Checked against the servers of your forks.";
+    const old = state.repos.some((repo) => repo.old);
+    $("summary-status").textContent = state.job ? "Working..." : old ? "These results are not checked again yet." : "Checked against the servers of your forks.";
+    $("last-check").hidden = !state.repos.length && !state.continues_at;
+    $("last-check").classList.toggle("is-old", old);
+    $("last-check-time").textContent = `LAST CHECKED: ${lastChecked(state.checked_at)}`;
+    $("retrying").hidden = !state.continues_at;
+    $("retrying").textContent = `RETRYING AUTOMATICALLY AT ${state.continues_at}`;
     const failed = count("error");
     $("summary-attention").hidden = !failed;
     $("summary-attention").textContent = `${forks(failed)} could not be checked. The reason is in the list.`;
@@ -193,20 +208,21 @@ function visible(repo) {
 function renderRows() {
     const focused = document.activeElement && document.activeElement.id;
     const rows = state.repos.filter(visible).map((repo) => {
-        const row = make("li", `repo-row ${ROW_CLASSES[repo.status]}`);
+        const row = make("li", `repo-row ${ROW_CLASSES[repo.status]}${repo.old ? " is-old" : ""}`);
         const cell = make("span", "repo-select");
         const box = make("input");
         box.type = "checkbox";
         box.id = `choose-${repo.id}`;
-        box.disabled = repo.status !== "ready" || locked();
-        box.checked = repo.status === "ready" && selected.has(repo.id);
+        box.disabled = repo.old || locked();
+        box.checked = selected.has(repo.id);
         box.setAttribute("aria-label", `Choose ${repo.name}`);
         box.addEventListener("change", () => {
             if (box.checked) selected.add(repo.id);
             else selected.delete(repo.id);
             render();
         });
-        cell.append(box);
+        // Only a fork that can be synchronized has a checkbox.
+        if (repo.status === "ready") cell.append(box);
 
         const name = make("div", "repo-name");
         name.append(link(repo.web_url, repo.name, "repo-link"));
@@ -233,8 +249,10 @@ function renderButtons() {
     $("sync-button").querySelector(".sync-title").textContent = number ? `SYNC CHOSEN (${number})` : "SYNC CHOSEN";
     $("sync-button").setAttribute("aria-label", `SYNC CHOSEN, ${forks(number)}`);
     $("sync-all-button").disabled = locked() || !ready().length;
-    $("sync-eligible-count").textContent = ready().length ? `${forks(ready().length)} READY TO SYNC` : "No READY TO SYNC forks";
-    for (const id of ["refresh-button", "signout-button", "first-step-button"]) $(id).disabled = locked();
+    const eligible = state.repos.filter((repo) => repo.status === "ready").length;
+    $("sync-eligible-count").textContent = eligible ? `${forks(eligible)} READY TO SYNC` : "No READY TO SYNC forks";
+    $("refresh-button").disabled = locked();
+    for (const id of ["signout-button", "first-step-button"]) $(id).disabled = syncing();
 }
 
 function renderHistory() {
@@ -296,7 +314,7 @@ $("signout-button").addEventListener("click", async () => {
 $("first-step-form").addEventListener("submit", async (event) => {
     event.preventDefault();
     const text = $("first-step-text").value.trim();
-    if (locked() || !text) return;
+    if (syncing() || !text) return;
     if (await send("/api/source", { text }, { tone: "loading", text: "Looking for your forks..." })) {
         $("first-step-text").value = "";
     }

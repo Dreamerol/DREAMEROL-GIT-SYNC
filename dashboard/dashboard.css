@@ -821,9 +821,10 @@ label.repo-name.is-disabled { cursor: not-allowed; text-decoration: none; }
 a.repo-link { color: inherit; text-decoration: none; }
 a.repo-link:hover { text-decoration: underline; text-underline-offset: 3px; }
 .account-row:has(.source-name[hidden]) { display: none; }
-.source-name { max-width: 220px; font-size: 18px; font-weight: 700; line-height: 1.3; color: var(--text); text-decoration: none; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.source-name:hover { text-decoration: underline; text-underline-offset: 3px; }
+.source-name { max-width: 220px; font-size: 18px; font-weight: 700; line-height: 1.3; color: #8AF0B1; text-decoration: none; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.source-name:hover { color: #B9F8CE; text-decoration: underline; text-underline-offset: 3px; }
 .source-name[hidden] { display: none; }
+#signout-button { color: #8AF0B1; }
 .first-step { text-align: center; padding: 32px 24px; }
 .first-step[hidden] { display: none; }
 .first-step h2 { margin: 0; font-size: 26px; font-weight: 800; letter-spacing: 0.06em; }
@@ -834,6 +835,12 @@ a.repo-link:hover { text-decoration: underline; text-underline-offset: 3px; }
 .first-step-form input { flex: 1 1 280px; max-width: 420px; min-width: 0; min-height: 64px; padding: 12px 18px; border: 1px solid var(--border); border-radius: 12px; background: #0a0f1c; color: var(--text); font-size: 21px; }
 .first-step-button { min-height: 64px; padding: 12px 32px; font-size: 22px; }
 .is-empty .stats, .is-empty .repo-panel, .is-empty .final-summary, .is-empty .hero-controls { display: none; }
+.last-check { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 4px 8px; margin: -8px 0 0; color: #8AF0B1; font-size: 15px; font-weight: 700; letter-spacing: 0.06em; text-align: center; }
+.last-check.is-old { color: #fde68a; }
+.last-check[hidden], .retrying[hidden] { display: none; }
+.last-check svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.retrying { color: var(--muted); font-size: 13px; font-weight: 600; }
+.repo-row.is-old { opacity: 0.62; }
 .skipped { margin-top: 12px; color: var(--muted); font-size: 15px; }
 .skipped[hidden] { display: none; }
 .skipped summary { cursor: pointer; }
@@ -879,7 +886,12 @@ a.repo-link:hover { text-decoration: underline; text-underline-offset: 3px; }
         background: rgba(8, 13, 30, 0.58) !important;
         box-shadow: 0 8px 20px rgba(2, 6, 23, 0.22) !important;
     }
-    :root[data-theme-guard="on"] .dashboard .source-name { color: var(--text) !important; }
+    :root[data-theme-guard="on"] .dashboard .source-name,
+    :root[data-theme-guard="on"] .dashboard #signout-button { color: #8AF0B1 !important; }
+    :root[data-theme-guard="on"] .dashboard .last-check { color: #8AF0B1 !important; }
+    :root[data-theme-guard="on"] .dashboard .last-check.is-old { color: #fde68a !important; }
+    :root[data-theme-guard="on"] .dashboard .last-check * { color: inherit !important; }
+    :root[data-theme-guard="on"] .dashboard .retrying { color: var(--muted) !important; }
     :root[data-theme-guard="on"] .github-icon { fill: #e2e8f0 !important; }
     :root[data-theme-guard="on"] .brand-primary { color: #F8FAFF !important; }
     :root[data-theme-guard="on"] .brand-separator { color: #3BEE7E !important; }

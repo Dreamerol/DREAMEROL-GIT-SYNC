@@ -99,6 +99,9 @@ def test_last_list_is_used_when_github_does_not_answer(fake, center, make_fork):
     state = refresh(center)
     assert state["repos"][0]["status"] == "up-to-date"
     assert state["notice"]["tone"] == "warning" and "does not answer" in state["notice"]["text"]
+    # The forks themselves were checked on their servers, so the time is new.
+    center.checked_at = ""
+    assert refresh(center)["checked_at"]
 
 
 def test_limit_in_the_middle_keeps_the_forks_already_found(fake, center, make_fork):
@@ -288,6 +291,27 @@ def test_check_continues_by_itself_after_the_limit(fake, center, make_fork, time
     assert state["continues_at"] == "" and state["notice"]["tone"] == "success"
 
 
+def test_automatic_check_never_starts_a_sync(fake, center, make_fork, timers, monkeypatch):
+    fork = make_fork()
+    fork.commit_to_original("second")
+    before = fork.tip(fork.origin)
+    fake.add("me/project", "original/project", 1)
+    answers = dict(fake.answers)
+    for path in fake.answers:
+        fake.answers[path] = github.GitHubError("Limit.", 1)
+    synced = []
+    monkeypatch.setattr(center_module.engine, "sync", synced.append)
+    center.store.add_account("me")
+    refresh(center)
+
+    fake.answers = answers
+    timers[0].action()
+    center.wait()
+    assert [repo["status"] for repo in center.state()["repos"]] == ["ready"]
+    assert synced == [] and center.state()["history"] == []
+    assert fork.tip(fork.origin) == before != fork.tip(fork.upstream)
+
+
 def test_waiting_ends_when_another_account_is_chosen(fake, center, timers):
     fake.answers["/users/me/repos?type=owner&per_page=100&page=1"] = github.GitHubError("Limit.", 1)
     center.store.add_account("me")
@@ -329,8 +353,7 @@ def test_limit_in_the_middle_does_not_shorten_the_known_list(fake, tmp_path):
     fake.add("me/new", "original/new", 9)
     fake.answers["/repos/me/new"] = github.GitHubError("Limit.", 1)
 
-    partial = github.find_forks("me", {})[0]
-    store.add_account("me", partial)
+    store.add_account("me", github.find_forks("me", {}))
     forks, left_out, problem = store.find_forks("me")
     assert {fork["name"] for fork in forks} == {"me/one", "me/two", "me/three"}
     assert [item["path"] for item in left_out] == ["me/new"] and problem.reset == 1

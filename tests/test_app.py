@@ -120,6 +120,7 @@ def test_only_one_job_runs_at_a_time(app, monkeypatch, forks_folder):
         return [], []
 
     monkeypatch.setattr(center_module.engine, "discover", slow)
+    monkeypatch.setattr(center_module, "STOP_SECONDS", 0.1)
     try:
         assert app.ask("POST", "/api/refresh", {}, POST)[0] == 200
         assert app.state()["job"]["kind"] == "check"
@@ -239,6 +240,8 @@ def test_forks_stay_when_github_stops_answering_right_after_the_first_list(app, 
     monkeypatch.setattr(center_module.engine, "check_all", lambda repos, *_args, **_kwargs: repos)
     app.post("/api/source", text="Me")
     app.center.wait()
+    assert answers == [] and app.state()["notice"]["tone"] == "success"  # Asked only once.
+    app.post("/api/refresh")
     state = app.state()
     assert state["accounts"] == ["me"]  # As GitHub writes it.
     assert [repo["name"] for repo in state["repos"]] == ["me/one"]
