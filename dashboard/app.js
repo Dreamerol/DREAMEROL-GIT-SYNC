@@ -7,6 +7,7 @@ const LABELS = {
     unsyncable: "UNSYNCABLE",
     error: "NOT CHECKED",
     pending: "CHECKING",
+    waiting: "PENDING UPSTREAM",
 };
 const ROW_CLASSES = {
     "up-to-date": "is-up-to-date",
@@ -14,7 +15,10 @@ const ROW_CLASSES = {
     unsyncable: "is-ahead",
     error: "is-unverified",
     pending: "is-checking",
+    waiting: "is-pending",
 };
+// The order of the list; inside each group the order of the server stays.
+const ORDER = ["ready", "waiting", "up-to-date", "unsyncable", "pending", "error"];
 const RUNNING_MS = 500;
 const IDLE_MS = 4000;
 
@@ -26,6 +30,7 @@ let ownMessage = null; // An answer to the user's last click; the next job repla
 let sending = false;
 let offline = false;
 let timer = 0;
+let version = 0;
 
 function make(tag, className, text) {
     const node = document.createElement(tag);
@@ -98,7 +103,15 @@ async function load() {
     try {
         const next = await request("/api/state");
         offline = false;
-        if (!sending) state = next;
+        version = version || next.version;
+        // After an update of the app an open page would stay old; never in the middle of something.
+        const quiet = !sending && !next.job && $("sync-confirm-modal").hidden && !$("first-step-text").value;
+        if (next.version !== version && quiet) return location.reload();
+        if (!sending) {
+            // The chosen forks stay marked until their sync ends.
+            if (state && state.job && state.job.kind === "sync" && !next.job) selected.clear();
+            state = next;
+        }
     } catch {
         offline = true;
     }
@@ -123,6 +136,7 @@ function render() {
     renderProgress();
     renderNumbers();
     renderSource();
+    renderKnownAccounts();
     renderRows();
     renderButtons();
     renderHistory();
@@ -160,7 +174,7 @@ function renderNumbers() {
         unsyncable: count("unsyncable"),
     };
     for (const [name, number] of Object.entries(numbers)) {
-        const checked = name === "total" ? number - count("error") - count("pending") : number;
+        const checked = name === "total" ? number - count("error") - count("pending") - count("waiting") : number;
         $(`stat-${name}`).textContent = waiting() ? "–" : number;
         $(`summary-${name}`).textContent = waiting() ? "–" : checked;
     }
@@ -199,6 +213,42 @@ function renderSource() {
     $("skipped-list").replaceChildren(...state.skipped.map((item) => make("li", "", `${item.path}: ${item.reason}`)));
 }
 
+function openAccount(text) {
+    return send("/api/source", { text }, { tone: "loading", text: "Looking for your forks..." });
+}
+
+function renderKnownAccounts() {
+    const names = state.remembered || [];
+    const list = $("known-accounts");
+    list.hidden = !names.length;
+    if (list.dataset.names !== names.join(" ")) { // Rebuild only after a change; the pictures stay.
+        list.dataset.names = names.join(" ");
+        list.replaceChildren(...names.map((name) => {
+            const open = make("button", "ghost-button known-account");
+            open.type = "button";
+            const picture = make("span", "known-picture", name[0].toUpperCase());
+            const image = make("img");
+            image.alt = "";
+            image.hidden = true; // The first letter stays until the picture is there.
+            image.addEventListener("load", () => { image.hidden = false; });
+            image.src = `/avatar?of=${encodeURIComponent(name)}`;
+            picture.append(image);
+            picture.setAttribute("aria-hidden", "true");
+            open.append(picture, make("span", "known-name", name));
+            open.addEventListener("click", () => openAccount(name));
+            const forget = make("button", "known-forget", "×");
+            forget.type = "button";
+            forget.title = "Remove from this list. Nothing changes on GitHub.";
+            forget.setAttribute("aria-label", `Remove ${name} from this list`);
+            forget.addEventListener("click", () => send("/api/forget", { name }));
+            const item = make("li");
+            item.append(open, forget);
+            return item;
+        }));
+    }
+    for (const button of list.querySelectorAll("button")) button.disabled = syncing();
+}
+
 function visible(repo) {
     const search = $("repo-search").value.trim().toLowerCase();
     return (filter === "all" || repo.status === filter)
@@ -207,7 +257,8 @@ function visible(repo) {
 
 function renderRows() {
     const focused = document.activeElement && document.activeElement.id;
-    const rows = state.repos.filter(visible).map((repo) => {
+    const place = (repo) => ORDER.indexOf(repo.status);
+    const rows = state.repos.filter(visible).sort((a, b) => place(a) - place(b)).map((repo) => {
         const row = make("li", `repo-row ${ROW_CLASSES[repo.status]}${repo.old ? " is-old" : ""}`);
         const cell = make("span", "repo-select");
         const box = make("input");
@@ -224,8 +275,14 @@ function renderRows() {
         // Only a fork that can be synchronized has a checkbox.
         if (repo.status === "ready") cell.append(box);
 
-        const name = make("div", "repo-name");
-        name.append(link(repo.web_url, repo.name, "repo-link"));
+        // A click on the name chooses a fork that can be synchronized; other names lead to GitHub.
+        const name = make(repo.status === "ready" ? "label" : "div", "repo-name");
+        if (repo.status === "ready") {
+            name.textContent = repo.name;
+            name.htmlFor = box.id;
+            name.classList.toggle("is-disabled", box.disabled);
+            if (box.disabled) box.title = syncing() ? "Available after the sync." : "Available after the check.";
+        } else name.append(link(repo.web_url, repo.name, "repo-link"));
         name.title = repo.path;
         const status = make("span", "repo-status", LABELS[repo.status]);
         const info = make("div", "repo-meta", repo.message);
@@ -289,7 +346,8 @@ $("sync-confirm-cancel").addEventListener("click", closeQuestion);
 $("sync-confirm-backdrop").addEventListener("click", closeQuestion);
 $("sync-confirm-confirm").addEventListener("click", async () => {
     closeQuestion();
-    if (await send("/api/sync", { ids: toSync, confirm: true })) {
+    selected = new Set(toSync);
+    if (await send("/api/sync", { ids: toSync, confirm: true }, { tone: "loading", text: "Preparing to sync..." }) && !state.job) {
         selected.clear();
         render();
     }
@@ -315,9 +373,7 @@ $("first-step-form").addEventListener("submit", async (event) => {
     event.preventDefault();
     const text = $("first-step-text").value.trim();
     if (syncing() || !text) return;
-    if (await send("/api/source", { text }, { tone: "loading", text: "Looking for your forks..." })) {
-        $("first-step-text").value = "";
-    }
+    if (await openAccount(text)) $("first-step-text").value = "";
 });
 $("repo-search").addEventListener("input", render);
 

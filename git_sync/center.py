@@ -33,13 +33,14 @@ class Center:
             rows = self._rows()
             return {
                 "accounts": list(self.store.accounts),
+                "remembered": list(self.store.remembered),
                 "folders": list(self.store.folders),
                 "repos": [
                     {**row, "last_sync": self.store.last_sync.get(row["id"], "")}
                     for row in rows
                 ],
                 "checked_at": self.checked_at,
-                "skipped": list(self.skipped),
+                "skipped": [item for item in self.skipped if not item.get("waiting")],
                 "job": dict(self.job) if self.job else None,
                 "notice": dict(self.notice),
                 "continues_at": self.continues_at,
@@ -48,9 +49,32 @@ class Center:
 
     def _rows(self):
         """Return the forks; "old" marks a saved result that is not checked again yet."""
-        if not self.repos:
-            return [{**row, "old": True} for row in self._saved.values()]
-        return [self._row(repo) for repo in self.repos]
+        waiting = self._waiting_rows()
+        if self.repos:
+            return waiting + [self._row(repo) for repo in self.repos]
+        ids = {row["id"] for row in waiting}
+        return waiting + [
+            {**row, "old": True} for row in self._saved.values() if row["id"] not in ids
+        ]
+
+    def _waiting_rows(self):
+        """Return the forks whose original GitHub has not named yet, so that none is missing."""
+        return [
+            {
+                "id": f"waiting-{item['path']}",
+                "name": item["path"],
+                "path": item["path"],
+                "status": engine.WAITING,
+                "message": "GitHub has not named its original yet.",
+                "upstream": "not known yet",
+                "web_url": f"https://github.com/{item['path']}",
+                "upstream_web_url": "",
+                "compare_url": "",
+                "old": False,
+            }
+            for item in self.skipped
+            if item.get("waiting")
+        ]
 
     def _row(self, repo):
         saved = self._saved.get(repo.id)
@@ -145,7 +169,7 @@ class Center:
         if not self.store.folders and not self.store.accounts:
             return "", ""
         if not found:
-            return "warning", trouble or "No forks were found."
+            return "warning", trouble or self._nothing_found()
         engine.check_all(found, self._one_done, self._stop.is_set)
         if self._stop.is_set():
             return "", ""
@@ -156,8 +180,14 @@ class Center:
             text += f" {failed} of {len(found)} could not be checked."
         return "warning" if failed or trouble else "success", f"{text} {trouble}".strip()
 
+    def _nothing_found(self):
+        if self.store.folders:
+            return "No forks were found."
+        name = self.store.accounts[0]
+        return f"{name} has no public forks yet. Fork a repository on GitHub, then press REFRESH."
+
     def _save_results(self, complete=False):
-        """Remember the results; the time changes only when every shown fork was checked."""
+        """Remember the results; the time changes only when no check failed."""
         if complete:
             self.checked_at = datetime.now(timezone.utc).isoformat(timespec="seconds")
         good = [
@@ -166,7 +196,7 @@ class Center:
             if repo.status != engine.ERROR or repo.id in self._saved
         ]
         try:
-            self.store.save_results(self.checked_at, good)
+            self.store.save_results(self.checked_at, self._waiting_rows() + good)
         except OSError:
             pass  # The results are on the screen; only the next start is slower.
 

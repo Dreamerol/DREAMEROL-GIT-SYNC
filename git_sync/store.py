@@ -45,7 +45,10 @@ class Store:
             self.last_sync = dict(data["last_sync"])
             self.parents = dict(data["parents"])
             self.known = dict(data["known"])
-            self.results = dict(data.get("results", {}))  # Missing in the first version.
+            # The next two are missing in the first version.
+            self.results = dict(data.get("results", {}))
+            names = data.get("remembered", self._known_names())
+            self.remembered = [name for name in names if isinstance(name, str)]
         except FileNotFoundError:
             pass
         except (OSError, ValueError, KeyError, TypeError):
@@ -62,15 +65,35 @@ class Store:
         self.parents = {}  # The original of each fork, by the number GitHub gave it.
         self.known = {}  # The last list of forks, for when GitHub does not answer.
         self.results = {}  # The last finished check of each account.
+        self.remembered = []  # The accounts to choose from without writing their names.
         self._answers = {}
 
     def _save(self):
         self.file.parent.mkdir(parents=True, exist_ok=True)
         temporary = self.file.with_suffix(".tmp")
-        names = ("accounts", "folders", "history", "last_sync", "parents", "known", "results")
+        names = (
+            "accounts", "folders", "history", "last_sync", "parents", "known", "results",
+            "remembered",
+        )
         data = {name: getattr(self, name) for name in names}
         temporary.write_text(json.dumps(data, ensure_ascii=False, indent=2), "utf-8")
         os.replace(temporary, self.file)
+
+    def _known_names(self):
+        """Return the accounts that had forks, written as GitHub writes them."""
+        return [
+            forks[0]["name"] if "/" in key else forks[0]["name"].split("/")[0]
+            for key, forks in self.known.items()
+            if forks
+        ]
+
+    def forget(self, name):
+        """Remove a remembered account and its saved lists; nothing on GitHub changes."""
+        with self._lock:
+            self.remembered = [a for a in self.remembered if a.lower() != name.lower()]
+            self.known.pop(name.lower(), None)
+            self.results.pop(name.lower(), None)
+            self._save()
 
     def add_account(self, text, answer=None):
         """Choose an account; "answer" is what GitHub just said, so it is not asked twice."""
@@ -96,7 +119,7 @@ class Store:
         except github.GitHubError as error:
             forks = self.known.get(account.lower(), [])
             note = " The last known list is shown." if forks else ""
-            return forks, [], github.GitHubError(f"{account}: {error}{note}", error.reset)
+            return forks, self._waiting(), github.GitHubError(f"{account}: {error}{note}", error.reset)
         if problem:  # The answer is not complete, so keep what was known before.
             found = {fork["name"] for fork in forks}
             missing = {item["path"] for item in left_out} - found
@@ -107,6 +130,9 @@ class Store:
         with self._lock:
             if account in self.accounts:
                 self.known[account.lower()] = forks
+                # Only here GitHub has confirmed the name, so no misspelled one is remembered.
+                if account.lower() not in (name.lower() for name in self.remembered):
+                    self.remembered.append(account)
                 self._save()
         if problem:
             problem = github.GitHubError(f"{account}: {problem}", problem.reset)
@@ -132,6 +158,14 @@ class Store:
 
     def _source(self):
         return "|".join([*self.accounts, *self.folders]).lower()
+
+    def _waiting(self):
+        """Return the forks that had no known original at the last check."""
+        return [
+            {"path": row["name"], "reason": row["message"], "waiting": True}
+            for row in self.saved_results()[1].values()
+            if row.get("status") == "waiting"
+        ]
 
     def saved_results(self):
         """Return (time, forks) of the last finished check of the chosen account."""

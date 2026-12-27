@@ -21,6 +21,7 @@ READY = "ready"
 UNSYNCABLE = "unsyncable"
 ERROR = "error"
 PENDING = "pending"
+WAITING = "waiting"  # GitHub has not named the original of this fork yet.
 
 SEARCH_DEPTH = 4
 SKIPPED_FOLDERS = {"node_modules", "venv", "env", "__pycache__", "$recycle.bin"}

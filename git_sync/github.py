@@ -166,9 +166,18 @@ def find_forks(source, parents):
     "parents" remembers the original of each fork, because every question counts
     against the hourly limit of GitHub.
     """
-    items = [item for item in _repositories(source) if item.get("fork")]
+    found = _repositories(source)
+    items = [item for item in found if item.get("fork")]
     if not items and "/" in source:
         raise NotFound(f"{source} is not a fork.")
+    if not found:
+        # GitHub hides some profiles from everybody else; their list is empty, not missing.
+        try:
+            _get(f"/users/{source}")
+        except NotFound:
+            raise NotFound(
+                "GitHub does not show this profile to the public, so its forks cannot be found."
+            ) from None
 
     def find_parent(item):
         key = str(item["id"])
@@ -184,7 +193,8 @@ def find_forks(source, parents):
         try:
             parent = find_parent(item)
         except GitHubError as error:
-            return None, {"path": name, "reason": "its original is not known yet"}, error
+            left = {"path": name, "reason": "its original is not known yet", "waiting": True}
+            return None, left, error
         if not re.fullmatch(f"{OWNER}/{REPO}", name) or not re.fullmatch(f"{OWNER}/{REPO}", parent):
             return None, {"path": name, "reason": "its original no longer exists"}, None
         organization = (item.get("owner") or {}).get("type") == "Organization"

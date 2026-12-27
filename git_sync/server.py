@@ -5,6 +5,7 @@ import sys
 from http import HTTPStatus
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
+from urllib.parse import parse_qs, urlsplit
 
 from git_sync import github
 from git_sync.center import Busy
@@ -33,6 +34,11 @@ SECURITY_HEADERS = {
     "Referrer-Policy": "no-referrer",
     "Cache-Control": "no-store",
 }
+
+
+def page_version():
+    """Change with every new version of the page, so that an open page can load itself again."""
+    return max((DASHBOARD / name).stat().st_mtime_ns for name, _ in FILES.values()) // 1000
 
 
 class Handler(BaseHTTPRequestHandler):
@@ -78,11 +84,17 @@ class Handler(BaseHTTPRequestHandler):
         if path == "/api/health":
             return self._send(HTTPStatus.OK, {"app": APP_NAME})
         if path == "/api/state":
-            return self._send(HTTPStatus.OK, self.server.center.state())
-        accounts = self.server.center.store.accounts
-        if path == "/avatar" and accounts:
+            state = {**self.server.center.state(), "version": page_version()}
+            return self._send(HTTPStatus.OK, state)
+        if path == "/avatar":
+            # Only for accounts of this app, so that no page can ask for any other name.
+            store = self.server.center.store
+            wanted = parse_qs(urlsplit(self.path).query).get("of", [""])[0].lower()
+            names = [n for n in store.accounts + store.remembered if n.lower() == wanted]
             try:
-                content_type, data = github.picture(accounts[0].split("/")[0])
+                if not names:
+                    raise github.GitHubError("This account is not known.")
+                content_type, data = github.picture(names[0].split("/")[0])
                 return self._send(HTTPStatus.OK, data, content_type)
             except github.GitHubError:
                 pass
@@ -130,6 +142,8 @@ class Handler(BaseHTTPRequestHandler):
             center.sync(ids)
         elif path == "/api/sign-out":
             center.change_sources(lambda store: store.keep_only(""))
+        elif path == "/api/forget":
+            center.store.forget(str(data.get("name", "")))
         elif path == "/api/source":
             text = str(data.get("text", ""))
             if is_path(text):
