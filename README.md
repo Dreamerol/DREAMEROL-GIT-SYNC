@@ -1,8 +1,135 @@
-<h1 align="center">🌙 DREAMEROL GIT SYNC</h1>
 
-<p align="center">
-  <img src="dashboard/hero.jpg" width="100%" alt="Moonlit fantasy artwork with a girl, her dog, a crescent moon and an illuminated city">
-</p>
+
+
+
+<br>
+
+
+
+
+
+
+
+
+
+<div align="center">
+
+
+
+<table>
+<tr>
+
+
+
+<td align="center" width="12%">
+<span style="font-size:1.55em;">🌐</span><br>
+<span style="font-size:1.4em;"><a href="https://dreamerol.github.io/MIHAELA-KOSEVA-AI/">𝗪𝗘𝗕𝗦𝗜𝗧𝗘</a></span>
+</td>
+
+
+<td align="center"><span style="font-size:1.3em;">│</span></td>
+
+<td align="center" width="12%">
+<span style="font-size:1.55em;">⚛️</span><br>
+<span style="font-size:1.4em;"><a href="https://github.com/Dreamerol/AI-STUDIO">𝗔𝗜𝗦𝗧𝗨𝗗𝗜𝗢</a></span>
+</td>
+
+
+<td align="center"><span style="font-size:1.3em;">│</span></td>
+
+<td align="center" width="12%">
+<span style="font-size:1.55em;">🟢</span><br>
+<span style="font-size:1.4em;"><a href="https://github.com/Dreamerol/PORTFOLIO">𝗣𝗢𝗥𝗧𝗙𝗢𝗟𝗜𝗢</a></span>
+</td>
+
+<td align="center"><span style="font-size:1.3em;">│</span></td>
+
+<td align="center" width="12%">
+<span style="font-size:1.55em;">🧩</span><br>
+<span style="font-size:1.4em;"><a href="https://github.com/Dreamerol/CARDFOLIO">𝗥𝗘𝗣𝗢𝗦</a></span>
+</td>
+
+<td align="center"><span style="font-size:1.3em;">│</span></td>
+
+<td align="center" width="12%">
+<span style="font-size:1.55em;">📊</span><br>
+<span style="font-size:1.4em;"><a href="https://github.com/Dreamerol/ALLSTATS">𝗦𝗧𝗔𝗧𝗦</a></span>
+</td>
+
+<td align="center"><span style="font-size:1.3em;">│</span></td>
+
+<td align="center" width="12%">
+<span style="font-size:1.55em;">✅</span><br>
+<span style="font-size:1.4em;"><a href="https://github.com/Dreamerol/RESUME">𝗥𝗘𝗦𝗨𝗠𝗘</a></span>
+</td>
+
+
+<td align="center"><span style="font-size:1.3em;">│</span></td>
+
+
+<td align="center" width="12%">
+<span style="font-size:1.55em;">🔗</span><br>
+<span style="font-size:1.4em;"><a href="https://www.linkedin.com/in/mihaela-koseva-software-engineer">𝗟𝗜𝗡𝗞𝗘𝗗𝗜𝗡</a></span>
+</td>
+
+<td align="center"><span style="font-size:1.3em;">│</span></td>
+
+
+
+<td align="center" width="12%">
+<span style="font-size:1.55em;">✉️</span><br>
+<span style="font-size:1.4em;"><a href="https://raw.githubusercontent.com/Dreamerol/Dreamerol/main/MIHAELA_KOSEVA_VIZITKA.jpg">𝗖𝗢𝗡𝗧𝗔𝗖𝗧</a></span>
+</td>
+
+
+</tr>
+</table>
+
+</div>
+
+
+
+
+
+<br>
+
+
+
+
+
+<div align="center">
+
+<a href="https://github.com/Dreamerol">
+
+<img
+src="https://raw.githubusercontent.com/Dreamerol/Dreamerol/main/mihaela%20koseva-PYTHON-22.jpg"
+width="100%"
+alt="Mihaela Koseva (Михаела Косева) • Sofia University (Софийски университет) • SMG (СМГ) • Sofia • GitHub: Dreamerol • github.com/Dreamerol • LinkedIn: Mihaela Koseva • Software Engineering • AI Engineer • Applied Machine Learning • Data Science • Python • C++ • Java • SQL • Mihaela Koseva (Михаела Косева)"
+/>
+
+</a>
+
+</div>
+
+
+
+
+
+
+<br>
+
+
+
+<h1 align="center">
+  🌙 <a href="https://github.com/Dreamerol"
+     title="GitHub Fork Synchronization Center — DREAMEROL SYNC">
+    <b>𝗗𝗥𝗘𝗔𝗠𝗘𝗥𝗢𝗟 𝗦𝗬𝗡𝗖</b>
+  </a>
+</h1>
+
+
+
+<br>
 
 
 
