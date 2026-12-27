@@ -204,7 +204,7 @@ The first time you synchronize, Git may open its own window and ask you to sign 
 
 
 <p align="center">
-  <img src="https://raw.githubusercontent.com/Dreamerol/DREAMEROL-GIT-SYNC/6947e2dcdc6606597e27ea7aefa1e5e7177a5130/docs/1.jpg" width="100%" alt="The Dashboard with four example forks, two of them READY TO SYNC">
+  <img src="docs/1.jpg" width="100%" alt="The Dashboard of DREAMEROL GIT SYNC with the list of forks and their states">
 </p>
 
 
