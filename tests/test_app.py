@@ -11,6 +11,7 @@ import main
 import start
 from git_sync import center as center_module
 from git_sync import server as server_module
+from git_sync import store as store_module
 from git_sync.center import Center
 from git_sync.server import Server
 from git_sync.store import Store
@@ -70,6 +71,24 @@ def test_whole_way_from_the_folder_to_the_history(app, make_fork, forks_folder):
     assert [(h["name"], h["result"]) for h in state["history"]] == [("me/behind", "synced")]
     assert state["notice"] == {"tone": "success", "text": "Sync finished: 1 synced."}
     assert Store(app.center.store.file.parent).last_sync[ids["me/behind"]]
+
+
+def test_history_shows_all_forks_of_the_last_sync_only(app, make_fork, forks_folder, monkeypatch):
+    monkeypatch.setattr(store_module, "HISTORY_LENGTH", 1)  # A long sync is never cut.
+    first, second = make_fork("first"), make_fork("second")
+
+    def sync(message, *forks):
+        for fork in forks:
+            fork.commit_to_original(message)
+        app.post("/api/source", text=str(forks_folder))
+        ready = [r["id"] for r in app.state()["repos"] if r["status"] == "ready"]
+        app.post("/api/sync", ids=ready, confirm=True)
+        return app.state()["history"]
+
+    together = sync("one", first, second)
+    assert [h["name"] for h in together] == ["me/first", "me/second"]
+    assert together[0]["time"] == together[1]["time"]
+    assert [h["name"] for h in sync("two", second)] == ["me/second"]
 
 
 def test_sync_needs_a_confirmation_and_a_ready_fork(app, make_fork, forks_folder):
