@@ -392,6 +392,9 @@ Mihaela Koseva (Михаела Косева) • Sofia University (Софийс�
 </div>
 
 
+<h2 align="center">
+  <span>GitHub Automation App · Fork Sync · GitHub API</span>
+</h2>
 
 
 
