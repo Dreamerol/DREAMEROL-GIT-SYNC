@@ -841,9 +841,10 @@ a.repo-link:hover { text-decoration: underline; text-underline-offset: 3px; }
 .known-name { color: #8AF0B1; font-size: 18px; font-weight: 700; overflow-wrap: anywhere; text-align: left; }
 .known-forget { position: absolute; top: 50%; right: 8px; width: 28px; height: 28px; padding: 0; border: 0; border-radius: 50%; background: transparent; color: var(--muted); font-size: 20px; line-height: 1; cursor: pointer; transform: translateY(-50%); }
 .known-forget:hover:not(:disabled) { background: rgba(148, 163, 184, 0.18); color: var(--text); }
-.first-step-form { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin-top: 22px; }
-.first-step-form input { flex: 1 1 280px; max-width: 420px; min-width: 0; min-height: 64px; padding: 12px 18px; border: 1px solid var(--border); border-radius: 12px; background: #0a0f1c; color: var(--text); font-size: 21px; }
-.first-step-button { min-height: 64px; padding: 12px 32px; font-size: 22px; }
+.first-step-form { display: grid; gap: 14px; width: 100%; max-width: 480px; margin: 22px auto 0; }
+.first-step-form input { width: 100%; min-width: 0; min-height: 64px; padding: 12px 18px; border: 1px solid var(--border); border-radius: 12px; background: #0a0f1c; color: var(--text); font-size: 21px; text-align: center; }
+.first-step-button { width: 100%; min-height: 64px; padding: 12px 32px; font-size: 22px; }
+.is-empty .top-strip { justify-content: center; }
 .is-empty .stats, .is-empty .repo-panel, .is-empty .final-summary, .is-empty .hero-controls, .is-empty .activity-details { display: none; }
 .last-check { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 4px 8px; margin: -8px 0 0; color: #8AF0B1; font-size: 15px; font-weight: 700; letter-spacing: 0.06em; text-align: center; }
 .last-check.is-old { color: #fde68a; }
