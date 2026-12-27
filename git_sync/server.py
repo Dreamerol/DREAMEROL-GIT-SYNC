@@ -142,16 +142,17 @@ class Handler(BaseHTTPRequestHandler):
     def _add_account(self, name):
         # Ask first, so that a misspelled name is not saved. When GitHub cannot answer now,
         # the name is kept and the app asks again later.
-        center, forks = self.server.center, ()
+        center, answer = self.server.center, None
         try:
-            forks = github.find_forks(name, center.store.parents)[0]
+            answer = github.find_forks(name, center.store.parents)
         except github.NotFound as error:
             raise ValueError(f"{name}: {error}") from None
         except github.GitHubError:
             pass
-        if forks:  # Write the name as GitHub writes it.
-            name = forks[0]["name"] if "/" in name else forks[0]["name"].split("/")[0]
-        center.change_sources(lambda store: store.keep_only(store.add_account(name, forks)))
+        if answer and answer[0]:  # Write the name as GitHub writes it.
+            real = answer[0][0]["name"]
+            name = real if "/" in name else real.split("/")[0]
+        center.change_sources(lambda store: store.keep_only(store.add_account(name, answer)))
 
 
 class Server(ThreadingHTTPServer):

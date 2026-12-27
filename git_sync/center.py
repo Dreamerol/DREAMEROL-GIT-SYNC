@@ -2,11 +2,13 @@
 
 import threading
 import time
+from datetime import datetime, timezone
 
 from git_sync import github
 from git_sync import repos as engine
 
 SHORTEST_PAUSE = 60
+STOP_SECONDS = 20
 
 
 class Busy(Exception):
@@ -20,25 +22,53 @@ class Center:
         self._thread = None
         self._timer = None
         self.continues_at = ""  # When a check stopped by the limit of GitHub goes on.
+        self._stop = threading.Event()
         self.repos, self.skipped = [], []
         self.job = None
         self.notice = {"tone": "", "text": ""}
+        self.checked_at, self._saved = store.saved_results()
 
     def state(self):
         with self._lock:
+            rows = self._rows()
             return {
                 "accounts": list(self.store.accounts),
                 "folders": list(self.store.folders),
                 "repos": [
-                    {**repo.public(), "last_sync": self.store.last_sync.get(repo.id, "")}
-                    for repo in self.repos
+                    {**row, "last_sync": self.store.last_sync.get(row["id"], "")}
+                    for row in rows
                 ],
+                "checked_at": self.checked_at,
                 "skipped": list(self.skipped),
                 "job": dict(self.job) if self.job else None,
                 "notice": dict(self.notice),
                 "continues_at": self.continues_at,
-                "history": self.store.history[:20],
+                "history": self._history(rows),
             }
+
+    def _rows(self):
+        """Return the forks; "old" marks a saved result that is not checked again yet."""
+        if not self.repos:
+            return [{**row, "old": True} for row in self._saved.values()]
+        return [self._row(repo) for repo in self.repos]
+
+    def _row(self, repo):
+        saved = self._saved.get(repo.id)
+        if saved and repo.status == engine.PENDING:
+            return {**saved, "old": True}
+        if saved and repo.status == engine.ERROR and saved["status"] != engine.ERROR:
+            message = f"Saved result. The new check failed: {repo.message}"
+            return {**saved, "old": True, "message": message}
+        return {**repo.public(), "old": False}
+
+    def _history(self, rows):
+        """Return only the syncs of the chosen account."""
+        names = {row["name"] for row in rows}
+        owners = {account.split("/")[0].lower() for account in self.store.accounts}
+        return [
+            entry for entry in self.store.history
+            if entry["name"] in names or entry["name"].split("/")[0].lower() in owners
+        ][:20]
 
     def _start(self, kind, work):
         with self._lock:
@@ -46,6 +76,7 @@ class Center:
                 raise Busy
             self.job = {"kind": kind, "done": 0, "total": 0, "current": ""}
             self.notice = {"tone": "", "text": ""}
+            self._stop.clear()
             self._thread = threading.Thread(target=self._run, args=(work,))
             self._thread.start()
 
@@ -107,18 +138,37 @@ class Center:
         if self.continues_at:
             trouble += f" The app continues by itself at {self.continues_at}."
         with self._lock:
+            # The last results stay on the screen until each fork is checked again.
+            self._saved = {row["id"]: row for row in self._rows()} if found or trouble else {}
             self.repos, self.skipped = found, skipped
             self.job["total"] = len(found)
         if not self.store.folders and not self.store.accounts:
             return "", ""
         if not found:
             return "warning", trouble or "No forks were found."
-        engine.check_all(found, self._one_done)
+        engine.check_all(found, self._one_done, self._stop.is_set)
+        if self._stop.is_set():
+            return "", ""
         failed = sum(repo.status == engine.ERROR for repo in found)
+        self._save_results(complete=not failed)
         text = "Check finished."
         if failed:
             text += f" {failed} of {len(found)} could not be checked."
         return "warning" if failed or trouble else "success", f"{text} {trouble}".strip()
+
+    def _save_results(self, complete=False):
+        """Remember the results; the time changes only when every shown fork was checked."""
+        if complete:
+            self.checked_at = datetime.now(timezone.utc).isoformat(timespec="seconds")
+        good = [
+            self._saved[repo.id] if repo.status == engine.ERROR else repo.public()
+            for repo in self.repos
+            if repo.status != engine.ERROR or repo.id in self._saved
+        ]
+        try:
+            self.store.save_results(self.checked_at, good)
+        except OSError:
+            pass  # The results are on the screen; only the next start is slower.
 
     def sync(self, ids):
         with self._lock:
@@ -140,6 +190,7 @@ class Center:
             except OSError:
                 unsaved = True
             self._one_done()
+        self._save_results()
         text = ", ".join(
             f"{results.count(kind)} {kind}"
             for kind in ("synced", "skipped", "failed")
@@ -150,9 +201,19 @@ class Center:
         return tone, text
 
     def change_sources(self, change):
-        """Choose another account or folder and check again."""
+        """Choose another account or folder and check again. A sync is never interrupted."""
+        with self._lock:
+            checking = self.job and self.job["kind"] == "check"
+            if checking:
+                self._stop.set()
+            thread = self._thread
+        if checking:
+            thread.join(STOP_SECONDS)
         with self._lock:
             if self.job:
                 raise Busy
             change(self.store)
+            self._continue_later(None)
+            self.repos, self.skipped = [], []
+            self.checked_at, self._saved = self.store.saved_results()
             self.refresh()
