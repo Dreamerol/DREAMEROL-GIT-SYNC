@@ -156,6 +156,29 @@ alt="Mihaela Koseva (Михаела Косева) • Sofia University (Софи
   </a>
 </h1>
 
+
+
+
+
+
+<br>
+
+
+
+<h2 align="center">
+✨ <a href="https://github.com/Dreamerol/DREAMEROL-SYNC"><b>DREAMEROL SYNC</b></a><br><br>
+   High security. Your GitHub App. Your control
+</h2>
+</div>
+
+
+
+
+<br>
+
+
+
+
 <p align="center">
   <a href="https://github.com/Dreamerol/DREAMEROL-SYNC"><b>DREAMEROL SYNC</b></a><br>
   High security. Your GitHub App. Your control
