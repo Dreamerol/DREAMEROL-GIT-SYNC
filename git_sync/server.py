@@ -19,6 +19,7 @@ FILES = {
     "/": ("welcome.html", "text/html; charset=utf-8"),
     "/welcome.css": ("welcome.css", "text/css; charset=utf-8"),
     "/welcome.jpg": ("welcome.jpg", "image/jpeg"),
+    "/favicon.svg": ("favicon.svg", "image/svg+xml"),
     "/dashboard": ("index.html", "text/html; charset=utf-8"),
     "/app.js": ("app.js", "text/javascript; charset=utf-8"),
     "/theme_guard.js": ("theme_guard.js", "text/javascript; charset=utf-8"),
