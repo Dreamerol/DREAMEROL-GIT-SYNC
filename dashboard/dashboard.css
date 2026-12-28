@@ -848,6 +848,22 @@ a.repo-link:hover { text-decoration: underline; text-underline-offset: 3px; }
 .first-step-form { display: grid; gap: 14px; width: 100%; max-width: 480px; margin: 22px auto 0; }
 .first-step-form input { width: 100%; min-width: 0; min-height: 64px; padding: 12px 18px; border: 1px solid var(--border); border-radius: 12px; background: #0a0f1c; color: var(--text); font-size: 21px; text-align: center; }
 .first-step-button { width: 100%; min-height: 64px; padding: 12px 32px; font-size: 22px; }
+/* On a computer the panel is as high as the banner above it and fills a higher window to the end. */
+@media (min-width: 701px) {
+    .dashboard.is-empty { min-height: 100vh; }
+    .first-step { flex: 1 0 auto; align-content: center; padding: 36px 24px; }
+    .first-step h2 { font-size: 29px; }
+    .first-step p { max-width: 850px; margin-top: 13px; font-size: 21px; }
+    .first-step .panel-hint { font-size: 18px; }
+    .known-accounts { gap: 14px; margin: 27px 0 9px; }
+    .known-account { min-height: 72px; padding: 9px 50px 9px 12px; }
+    .known-picture { width: 50px; height: 50px; font-size: 22px; }
+    .known-name { font-size: 20px; }
+    .known-forget { width: 32px; height: 32px; font-size: 22px; }
+    .first-step-form { gap: 16px; max-width: 540px; margin-top: 25px; }
+    .first-step-form input { min-height: 72px; font-size: 24px; }
+    .first-step-button { min-height: 72px; font-size: 25px; }
+}
 .is-empty .top-strip { justify-content: center; }
 .is-empty .stats, .is-empty .repo-panel, .is-empty .final-summary, .is-empty .hero-controls, .is-empty .activity-details { display: none; }
 .last-check { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 4px 8px; margin: -8px 0 0; color: #8AF0B1; font-size: 15px; font-weight: 700; letter-spacing: 0.06em; text-align: center; }
