@@ -7,6 +7,8 @@ import sys
 import urllib.request
 import webbrowser
 
+import desktop_icon
+
 
 def already_running(url):
     opener = urllib.request.build_opener(urllib.request.ProxyHandler({}))
@@ -20,7 +22,10 @@ def already_running(url):
 def main(argv=None):
     parser = argparse.ArgumentParser(description="Start DREAMEROL GIT SYNC.")
     parser.add_argument("--no-browser", action="store_true", help="Do not open the browser.")
+    parser.add_argument("--icon", action="store_true", help="Put an icon on the desktop (Windows).")
     args = parser.parse_args(argv)
+    if args.icon:
+        return desktop_icon.create()
     if sys.version_info < (3, 11):
         print("Python 3.11 or newer is required.", file=sys.stderr)
         return 1

@@ -195,6 +195,12 @@ python start.py
 
 The app opens at `http://127.0.0.1:8002/`. Press **GET STARTED**, enter your GitHub name or the address of your profile, and press **FIND MY FORKS**. The check starts by itself. **Sign out** leaves the account, so that you can enter another one. Press **Ctrl+C** in the terminal to stop the app.
 
+One command puts an icon on your desktop, so that later you only double-click it (Windows):
+
+```bash
+python start.py --icon
+```
+
 The first time you synchronize, Git may open its own window and ask you to sign in to GitHub, as it does for `git push`. The app never sees your password.
 
 
