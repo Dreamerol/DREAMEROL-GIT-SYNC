@@ -833,6 +833,7 @@ a.repo-link:hover { text-decoration: underline; text-underline-offset: 3px; }
 .first-step[hidden] { display: none; }
 .first-step h2 { margin: 0; font-size: 26px; font-weight: 800; letter-spacing: 0.06em; }
 .first-step p { margin: 12px auto 0; max-width: 760px; font-size: 19px; font-weight: 700; }
+.first-step .first-step-note { letter-spacing: 0.04em; }
 .first-step .panel-hint { color: #d0dcf2; font-size: 17px; font-weight: 700; letter-spacing: 0.04em; }
 .first-step code { color: #c7d2fe; overflow-wrap: anywhere; }
 .known-accounts { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin: 24px 0 8px; padding: 0; list-style: none; }
