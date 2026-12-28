@@ -3,20 +3,19 @@
 
 
 
-
-
-
 <div align="center">
 
 <a href="https://dreamerol.github.io/MIHAELA-KOSEVA-AI/">
   <img
-    src="https://raw.githubusercontent.com/Dreamerol/DREAMEROL-GIT-SYNC/3c0740b038f6409e1f516d6919622de048e17bb9/assets/Dreamerol-Git-SYNC.jpg"
+   src="https://raw.githubusercontent.com/Dreamerol/DREAMEROL-GIT-SYNC/dc502200e96c5725652fee8e5fcca9b38a4fe3ff/assets/DREAMEROL-GIT.jpg"
     width="100%"
     alt="Mihaela Koseva (Михаела Косева), Sofia University (Софийски университет), Software Engineering, AI Engineer, Applied Machine Learning, Data Science, Software Engineer, Backend Engineer, REST APIs, Python, C++, Java, SQL, Mihaela Koseva (Михаела Косева), Sofia University (Софийски университет), Sofia "
   />
 </a>
 
 </div>
+
+
 
 
 
@@ -405,11 +404,12 @@ Mihaela Koseva (Михаела Косева) • Sofia University (Софийс�
 
 
 
+
 <div align="center">
 
 <a href="https://dreamerol.github.io/MIHAELA-KOSEVA-AI/">
   <img
-   src="https://raw.githubusercontent.com/Dreamerol/DREAMEROL-GIT-SYNC/dc502200e96c5725652fee8e5fcca9b38a4fe3ff/assets/DREAMEROL-GIT.jpg"
+    src="https://raw.githubusercontent.com/Dreamerol/DREAMEROL-GIT-SYNC/3c0740b038f6409e1f516d6919622de048e17bb9/assets/Dreamerol-Git-SYNC.jpg"
     width="100%"
     alt="Mihaela Koseva (Михаела Косева), Sofia University (Софийски университет), Software Engineering, AI Engineer, Applied Machine Learning, Data Science, Software Engineer, Backend Engineer, REST APIs, Python, C++, Java, SQL, Mihaela Koseva (Михаела Косева), Sofia University (Софийски университет), Sofia "
   />
