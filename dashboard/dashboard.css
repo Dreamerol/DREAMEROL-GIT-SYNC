@@ -825,6 +825,10 @@ a.repo-link:hover { text-decoration: underline; text-underline-offset: 3px; }
 .source-name:hover { color: #B9F8CE; text-decoration: underline; text-underline-offset: 3px; }
 .source-name[hidden] { display: none; }
 #signout-button { color: #8AF0B1; }
+/* A higher banner while no account is chosen, so that the screen is as high as the Welcome Page. */
+@media (min-width: 701px) {
+    .is-empty .hero-art { aspect-ratio: 1672 / 770; }
+}
 .first-step { text-align: center; padding: 32px 24px; background: #0C0924; }
 .first-step[hidden] { display: none; }
 .first-step h2 { margin: 0; font-size: 26px; font-weight: 800; letter-spacing: 0.06em; }
