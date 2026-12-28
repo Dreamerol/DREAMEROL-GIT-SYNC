@@ -833,7 +833,7 @@ a.repo-link:hover { text-decoration: underline; text-underline-offset: 3px; }
 .first-step[hidden] { display: none; }
 .first-step h2 { margin: 0; font-size: 26px; font-weight: 800; letter-spacing: 0.06em; }
 .first-step p { margin: 12px auto 0; max-width: 760px; font-size: 19px; font-weight: 700; }
-.first-step .panel-hint { font-size: 16px; font-weight: 400; }
+.first-step .panel-hint { color: #d0dcf2; font-size: 17px; font-weight: 700; letter-spacing: 0.04em; }
 .first-step code { color: #c7d2fe; overflow-wrap: anywhere; }
 .known-accounts { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin: 24px 0 8px; padding: 0; list-style: none; }
 .known-accounts[hidden] { display: none; }
@@ -854,7 +854,7 @@ a.repo-link:hover { text-decoration: underline; text-underline-offset: 3px; }
     .first-step { flex: 1 0 auto; align-content: center; padding: 36px 24px; }
     .first-step h2 { font-size: 29px; }
     .first-step p { max-width: 850px; margin-top: 13px; font-size: 21px; }
-    .first-step .panel-hint { font-size: 18px; }
+    .first-step .panel-hint { font-size: 20px; }
     .known-accounts { gap: 14px; margin: 27px 0 9px; }
     .known-account { min-height: 72px; padding: 9px 50px 9px 12px; }
     .known-picture { width: 50px; height: 50px; font-size: 22px; }
@@ -919,6 +919,7 @@ a.repo-link:hover { text-decoration: underline; text-underline-offset: 3px; }
     }
     :root[data-theme-guard="on"] .dashboard .activity-dropdown-result li { color: #c7d2fe !important; }
     :root[data-theme-guard="on"] .dashboard .first-step { background: #0C0924 !important; }
+    :root[data-theme-guard="on"] .dashboard .first-step .panel-hint { color: #d0dcf2 !important; }
     :root[data-theme-guard="on"] .dashboard .known-name,
     :root[data-theme-guard="on"] .dashboard .source-name,
     :root[data-theme-guard="on"] .dashboard #signout-button { color: #8AF0B1 !important; }
