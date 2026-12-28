@@ -125,6 +125,12 @@ def test_only_the_files_of_the_dashboard_are_served(app):
         assert app.ask("GET", path)[0] == 404
 
 
+def test_both_pages_have_the_bookmark_picture():
+    for name in ("welcome.html", "index.html"):
+        page = (server_module.DASHBOARD / name).read_text("utf-8")
+        assert '<link rel="icon" type="image/svg+xml" href="/favicon.svg">' in page
+
+
 def test_open_page_can_see_a_new_version(app, monkeypatch, tmp_path):
     before = app.state()["version"]
     assert before and app.state()["version"] == before
